@@ -21,7 +21,7 @@ app = FastAPI(lifespan=lifespan)
 origins = [
     "http://localhost:3000",
     "http://localhost:5173",
-    "https://your-production-domain.com",
+    "https://frontend-six-flax-tq4ohunl9i.vercel.app",
 ]
 
 app.add_middleware(
