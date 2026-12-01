@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 import BlogGenerator from "./components/BlogGenerator";
 import BlogPreview from "./components/BlogPreview";
 import Navbar from "./components/Navbar";
 import Sidebar from "./components/Sidebar";
-
+import Login from "./pages/Login";
+import Register from "./pages/Register";
 import { generateBlog, getBlogs } from "./services/blogService";
+import ProtectedRoute from "./components/ProtectedRoute";
+import { useAuth } from "./context/AuthContext";
 
-function App() {
+function BlogApp() {
   const [isLoading, setIsLoading] = useState(false);
   const [generatedBlog, setGeneratedBlog] = useState(null);
   const [error, setError] = useState(null);
@@ -101,6 +105,42 @@ function App() {
         </main>
       </div>
     </div>
+  );
+}
+
+
+
+
+function App() {
+  const { isAuthenticated } = useAuth();
+
+  return (
+    <Routes>
+      <Route
+        path="/"
+        element={
+          <ProtectedRoute>
+            <BlogApp />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/login"
+        element={
+          isAuthenticated ? <Navigate to="/" replace /> : <Login />
+        }
+      />
+
+      <Route
+        path="/register"
+        element={
+          isAuthenticated ? <Navigate to="/" replace /> : <Register />
+        }
+      />
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }
 

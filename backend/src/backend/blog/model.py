@@ -3,8 +3,9 @@ from uuid import uuid4
 
 from sqlalchemy import String, Text, DateTime
 from sqlalchemy.dialects.postgresql import UUID, JSON
-from sqlalchemy.orm import Mapped, mapped_column
-
+from sqlalchemy.orm import Mapped, mapped_column,relationship
+from backend.user.model import User
+from sqlalchemy import String, Text, DateTime, ForeignKey
 from backend.database import Base
 
 class Blog(Base):
@@ -35,3 +36,13 @@ class Blog(Base):
         DateTime,
         default=datetime.utcnow,
     )
+    user_id: Mapped[int] = mapped_column(
+    ForeignKey("users.id"),
+    nullable=True,
+    index=True,
+)
+
+    user: Mapped["User"] = relationship(
+    "User",
+    back_populates="blogs",
+)

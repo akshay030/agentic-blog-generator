@@ -14,7 +14,7 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 
 engine = create_async_engine(
     DATABASE_URL,
-    echo=True,
+    echo=False,  # Disable SQL query logging
     pool_pre_ping=True,
     connect_args={
         "timeout": 10,

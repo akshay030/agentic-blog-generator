@@ -3,7 +3,8 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from backend.database import get_db
-
+from backend.user.model import User
+from backend.user.security import get_current_user
 from backend.blog.controller import (
     create_blog,
     get_all_blogs,
@@ -15,8 +16,7 @@ from backend.blog.controller import (
 from backend.blog.schemas import (
     BlogCreateSchema,
     BlogResponseSchema,
-    BlogGenerateSchema, 
-    BlogGenerateResponseSchema
+    BlogGenerateSchema
 )
 
 
@@ -34,9 +34,13 @@ router = APIRouter(
 async def create_blog_route(
     blog_data: BlogCreateSchema,
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-    return await create_blog(db, blog_data)
-
+    return await create_blog(
+        db,
+        blog_data,
+        current_user,
+    )
 
 @router.get(
     "",
@@ -44,10 +48,15 @@ async def create_blog_route(
 )
 async def get_all_blogs_route(
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-    return await get_all_blogs(db)
+    return await get_all_blogs(db, current_user)
 
 
+@router.get(
+    "/{blog_id}",
+    response_model=BlogResponseSchema,
+)
 @router.get(
     "/{blog_id}",
     response_model=BlogResponseSchema,
@@ -55,8 +64,13 @@ async def get_all_blogs_route(
 async def get_blog_route(
     blog_id: UUID,
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-    blog = await get_blog_by_id(db, blog_id)
+    blog = await get_blog_by_id(
+        db,
+        blog_id,
+        current_user,
+    )
 
     if blog is None:
         raise HTTPException(
@@ -74,8 +88,13 @@ async def get_blog_route(
 async def delete_blog_route(
     blog_id: UUID,
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-    blog = await delete_blog(db, blog_id)
+    blog = await delete_blog(
+        db,
+        blog_id,
+        current_user,
+    )
 
     if blog is None:
         raise HTTPException(
@@ -84,10 +103,14 @@ async def delete_blog_route(
         )
 
 
-
 @router.post("/generate", response_model=BlogResponseSchema)
 async def generate_blog_route(
     blog_data: BlogGenerateSchema,
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-    return await generate_blog(blog_data.topic, db)
+    return await generate_blog(
+        blog_data.topic,
+        db,
+        current_user,
+    )

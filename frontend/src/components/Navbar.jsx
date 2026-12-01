@@ -1,6 +1,17 @@
-import { Sparkles } from "lucide-react";
+import { Sparkles, LogOut } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
+import { useAuth } from "../context/AuthContext";
+import { useNavigate } from "react-router-dom";
+
 export default function Navbar() {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate("/login");
+  }
+
   return (
     <nav className="h-18 border-b border-white/10 bg-[#11111b]/80 backdrop-blur-xl flex items-center justify-between px-6 md:px-10">
       {/* Logo */}
@@ -24,6 +35,7 @@ export default function Navbar() {
           My Blogs
         </button>
 
+        {/* GitHub */}
         <a
           href="https://github.com"
           target="_blank"
@@ -32,6 +44,16 @@ export default function Navbar() {
         >
           <FaGithub size={22} />
         </a>
+
+        {/* Logout */}
+        <button
+          onClick={handleLogout}
+          title="Logout"
+          className="flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-sm text-gray-400 transition hover:border-red-500/30 hover:bg-red-500/10 hover:text-red-400"
+        >
+          <LogOut size={17} />
+          <span>Logout</span>
+        </button>
       </div>
     </nav>
   );
