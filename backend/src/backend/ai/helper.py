@@ -1,5 +1,5 @@
 from typing import List
-from langchain_community.tools.tavily_search import TavilySearchResults
+from langchain_tavily import TavilySearch
 from backend.ai.state import State
 from typing import  List, Optional
 from datetime import date
@@ -11,7 +11,7 @@ def _tavily_search(query: str, max_results: int = 5) -> List[dict]:
     Uses TavilySearchResults if installed and TAVILY_API_KEY is set.
     Returns list of dict with common fields. Note: published date is often missing.
     """
-    tool = TavilySearchResults(max_results=max_results)
+    tool = TavilySearch(max_results=max_results)
     results = tool.invoke({"query": query})
 
     normalized: List[dict] = []

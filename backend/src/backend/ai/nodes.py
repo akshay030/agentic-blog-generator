@@ -101,7 +101,7 @@ def research_node(state: State) -> dict:
 
 
 def orchestrator_node(state: State) -> dict:
-    planner = llm.with_structured_output(Plan,method="json_mode")
+    planner = llm.with_structured_output(Plan,method="json_mode",strict=True)
     evidence = state.get("evidence", [])
     mode = state.get("mode", "closed_book")
 
