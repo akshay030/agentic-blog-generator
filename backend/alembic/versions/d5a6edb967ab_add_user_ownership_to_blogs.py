@@ -23,6 +23,7 @@ def upgrade() -> None:
         "blogs",
         sa.Column("user_id", sa.Integer(), nullable=True),
     )
+    op.execute("DELETE FROM blogs WHERE user_id IS NULL")
 
     op.create_index(
         "ix_blogs_user_id",
@@ -38,6 +39,7 @@ def upgrade() -> None:
         ["user_id"],
         ["id"],
     )
+    op.alter_column("blogs", "user_id", existing_type=sa.Integer(), nullable=False)
 
 
 def downgrade() -> None:

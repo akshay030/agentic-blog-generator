@@ -3,16 +3,14 @@ const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 export async function apiRequest(endpoint, options = {}) {
   const token = localStorage.getItem("access_token");
 
-  const headers = {
-    ...options.headers,
-  };
+  const headers = new Headers(options.headers);
 
   if (options.body && !(options.body instanceof FormData)) {
-    headers["Content-Type"] = "application/json";
+    headers.set("Content-Type", "application/json");
   }
 
   if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
+    headers.set("Authorization", `Bearer ${token}`);
   }
 
   const response = await fetch(`${API_URL}${endpoint}`, {
@@ -24,10 +22,14 @@ export async function apiRequest(endpoint, options = {}) {
     return null;
   }
 
-  const data = await response.json();
+  const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(data.detail || "Something went wrong");
+    if (response.status === 401) {
+      localStorage.removeItem("access_token");
+      window.dispatchEvent(new Event("auth:unauthorized"));
+    }
+    throw new Error(data?.detail || "Something went wrong");
   }
 
   return data;

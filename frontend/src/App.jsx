@@ -9,7 +9,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import { generateBlog, getBlogs } from "./services/blogService";
 import ProtectedRoute from "./components/ProtectedRoute";
-import { useAuth } from "./context/AuthContext";
+import { useAuth } from "./context/useAuth";
 
 function BlogApp() {
   const [isLoading, setIsLoading] = useState(false);

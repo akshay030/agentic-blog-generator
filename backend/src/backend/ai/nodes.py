@@ -38,7 +38,13 @@ def router_node(state: State) -> dict:
 
 def research_node(state: State) -> dict:
     # 1. Limit to 5 queries and 2 results per query (max 10 raw items instead of 30)
-    queries = (state.get("queries", []) or [])[:5]
+    queries = [
+        query.strip()
+        for query in (state.get("queries", []) or [])[:5]
+        if query.strip()
+    ]
+    if not queries:
+        queries = [state["topic"]]
     max_results = 2
 
     raw_results: List[dict] = []

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from uuid import uuid4
 
 from sqlalchemy import String, Text, DateTime
@@ -33,16 +33,16 @@ class Blog(Base):
     )
 
     created_at: Mapped[datetime] = mapped_column(
-        DateTime,
-        default=datetime.utcnow,
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
     )
     user_id: Mapped[int] = mapped_column(
-    ForeignKey("users.id"),
-    nullable=True,
-    index=True,
-)
+        ForeignKey("users.id"),
+        nullable=False,
+        index=True,
+    )
 
     user: Mapped["User"] = relationship(
-    "User",
-    back_populates="blogs",
-)
+        "User",
+        back_populates="blogs",
+    )

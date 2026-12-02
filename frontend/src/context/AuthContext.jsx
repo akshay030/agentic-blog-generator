@@ -1,6 +1,5 @@
-import { createContext, useContext, useState } from "react";
-
-const AuthContext = createContext(null);
+import { useEffect, useState } from "react";
+import { AuthContext } from "./authContext";
 
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() =>
@@ -8,6 +7,17 @@ export function AuthProvider({ children }) {
   );
 
   const isAuthenticated = Boolean(token);
+
+  useEffect(() => {
+    function handleUnauthorized() {
+      logout();
+      window.location.replace("/login");
+    }
+
+    window.addEventListener("auth:unauthorized", handleUnauthorized);
+    return () =>
+      window.removeEventListener("auth:unauthorized", handleUnauthorized);
+  }, []);
 
   function login(accessToken) {
     localStorage.setItem("access_token", accessToken);
@@ -31,14 +41,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-
-  if (!context) {
-    throw new Error("useAuth must be used inside AuthProvider");
-  }
-
-  return context;
 }

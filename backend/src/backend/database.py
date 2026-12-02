@@ -11,14 +11,13 @@ from sqlalchemy.orm import DeclarativeBase
 load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL")
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL environment variable is required")
 
 engine = create_async_engine(
     DATABASE_URL,
     echo=False,  # Disable SQL query logging
     pool_pre_ping=True,
-    connect_args={
-        "timeout": 10,
-    },
 )
 
 SessionLocal = async_sessionmaker(

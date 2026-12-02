@@ -57,10 +57,6 @@ async def get_all_blogs_route(
     "/{blog_id}",
     response_model=BlogResponseSchema,
 )
-@router.get(
-    "/{blog_id}",
-    response_model=BlogResponseSchema,
-)
 async def get_blog_route(
     blog_id: UUID,
     db: AsyncSession = Depends(get_db),

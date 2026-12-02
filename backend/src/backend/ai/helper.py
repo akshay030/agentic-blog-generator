@@ -1,27 +1,47 @@
 from typing import List
 from langchain_tavily import TavilySearch
+from langchain_core.tools import ToolException
 from backend.ai.state import State
-from typing import  List, Optional
+from typing import Optional
 from datetime import date
 from langgraph.types import Send
+from dotenv import load_dotenv
+
+load_dotenv()
 
 
 def _tavily_search(query: str, max_results: int = 5) -> List[dict]:
-    """
-    Uses TavilySearchResults if installed and TAVILY_API_KEY is set.
-    Returns list of dict with common fields. Note: published date is often missing.
-    """
     tool = TavilySearch(max_results=max_results)
-    results = tool.invoke({"query": query})
+    try:
+        response = tool.invoke({"query": query})
+    except ToolException as exc:
+        if "No search results found" in str(exc):
+            return []
+        raise RuntimeError(f"Tavily search failed for query {query!r}") from exc
+
+    if isinstance(response, dict):
+        if response.get("error"):
+            raise RuntimeError(
+                f"Tavily search failed for query {query!r}: {response['error']}"
+            )
+        results = response.get("results", [])
+    elif isinstance(response, list):
+        results = response
+    else:
+        raise TypeError(
+            f"Unexpected Tavily response type: {type(response).__name__}"
+        )
 
     normalized: List[dict] = []
     for r in results or []:
+        if not isinstance(r, dict):
+            continue
         normalized.append(
             {
                 "title": r.get("title") or "",
                 "url": r.get("url") or "",
-                "snippet": r.get("content") or r.get("snippet") or "",
-                "published_at": r.get("published_date") or r.get("published_at"),
+                "content": r.get("content") or r.get("snippet") or "",
+                "published_date": r.get("published_date") or r.get("published_at"),
                 "source": r.get("source"),
             }
         )

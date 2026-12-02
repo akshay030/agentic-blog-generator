@@ -11,7 +11,9 @@ export default function BlogPreview({ blog, onNewBlog }) {
   if (!blog) return null;
 
   async function handleCopy() {
-    await navigator.clipboard.writeText(blog.content);
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(blog.content);
+    }
   }
 
   return (

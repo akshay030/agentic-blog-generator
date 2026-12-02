@@ -1,4 +1,7 @@
 from uuid import UUID
+import asyncio
+
+from fastapi import HTTPException, status
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -82,7 +85,13 @@ async def generate_blog(
     db: AsyncSession,
     current_user,
 ):
-    out = run(topic)
+    try:
+        out = await asyncio.to_thread(run, topic)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Blog generation failed",
+        ) from exc
 
     citations = [
         {

@@ -1,6 +1,6 @@
 import { Sparkles, LogOut } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import { useNavigate } from "react-router-dom";
 
 export default function Navbar() {
@@ -27,17 +27,23 @@ export default function Navbar() {
 
       {/* Navigation */}
       <div className="flex items-center gap-6">
-        <button className="rounded-xl bg-purple-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-purple-500">
+        <button
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          className="rounded-xl bg-purple-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-purple-500"
+        >
           Generate
         </button>
 
-        <button className="text-sm text-gray-400 transition hover:text-white">
+        <button
+          onClick={() => document.querySelector("aside")?.scrollIntoView({ behavior: "smooth" })}
+          className="text-sm text-gray-400 transition hover:text-white"
+        >
           My Blogs
         </button>
 
         {/* GitHub */}
         <a
-          href="https://github.com"
+          href="https://github.com/akshay030/agentic-blog-generator"
           target="_blank"
           rel="noreferrer"
           className="text-gray-400 transition hover:text-white"

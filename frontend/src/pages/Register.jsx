@@ -31,9 +31,9 @@ const [success, setSuccess] = useState("");
   setIsLoading(true);
 
   try {
-    const response = await registerUser(formData);
+    await registerUser(formData);
 
-    setSuccess(response.message || "Account created successfully!");
+    setSuccess("Account created successfully! You can now sign in.");
 
     setFormData({
       name: "",

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Eye, EyeOff, Sparkles, ArrowRight } from "lucide-react";
 import { loginUser } from "../services/authService";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 function Login() {
   const [showPassword, setShowPassword] = useState(false);
